@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ParkSmart – Pametno parkiranje za pametne gradove</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --card: #1a2235;
+    --accent: #00d4aa;
+    --accent2: #3b82f6;
+    --accent3: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: rgba(255,255,255,0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'Space Grotesk', sans-serif; overflow-x: hidden; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1.2rem 5%;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(10,15,30,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--accent); letter-spacing: -1px; }
+  .logo span { color: var(--text); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; transition: color .2s; }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-cta { background: var(--accent); color: #0a0f1e; padding: .6rem 1.5rem; border-radius: 50px; font-weight: 700; font-size: .9rem; text-decoration: none; transition: opacity .2s; }
+  .nav-cta:hover { opacity: .85; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 8rem 5% 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(0,212,170,.12) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 40% at 80% 70%, rgba(59,130,246,.1) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-content { position: relative; max-width: 800px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(0,212,170,.1); border: 1px solid rgba(0,212,170,.3);
+    color: var(--accent); padding: .4rem 1rem; border-radius: 50px;
+    font-size: .8rem; font-weight: 600; margin-bottom: 2rem; letter-spacing: .05em;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    margin-bottom: 1.5rem;
+    letter-spacing: -2px;
+  }
+  .hero h1 .highlight { color: var(--accent); }
+  .hero p {
+    font-size: 1.15rem; color: var(--muted); max-width: 580px; margin: 0 auto 2.5rem;
+    line-height: 1.7;
+  }
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-primary { background: var(--accent); color: #0a0f1e; padding: .9rem 2.2rem; border-radius: 50px; font-weight: 700; font-size: 1rem; text-decoration: none; transition: transform .2s, opacity .2s; }
+  .btn-primary:hover { transform: translateY(-2px); opacity: .9; }
+  .btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border); padding: .9rem 2.2rem; border-radius: 50px; font-weight: 600; font-size: 1rem; text-decoration: none; transition: border-color .2s; }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 2rem 5%;
+    display: flex; gap: 3rem; justify-content: center; flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--accent); }
+  .stat-label { font-size: .85rem; color: var(--muted); margin-top: .2rem; }
+
+  /* SECTION */
+  section { padding: 5rem 5%; }
+  .section-label { font-size: .8rem; font-weight: 700; letter-spacing: .15em; color: var(--accent); text-transform: uppercase; margin-bottom: 1rem; }
+  .section-title { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 800; margin-bottom: 1.2rem; letter-spacing: -1px; }
+  .section-desc { color: var(--muted); font-size: 1.05rem; line-height: 1.7; max-width: 600px; }
+
+  /* HOW IT WORKS */
+  .how { background: var(--surface); }
+  .steps {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2rem; margin-top: 3rem;
+  }
+  .step {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 2rem; position: relative; overflow: hidden;
+    transition: border-color .3s;
+  }
+  .step:hover { border-color: var(--accent); }
+  .step-num {
+    font-family: 'Syne', sans-serif; font-size: 4rem; font-weight: 800;
+    color: rgba(0,212,170,.08); position: absolute; top: .5rem; right: 1rem; line-height: 1;
+  }
+  .step-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .step h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: .5rem; }
+  .step p { color: var(--muted); font-size: .9rem; line-height: 1.6; }
+
+  /* FEATURES / INOVACIJE */
+  .features { }
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .feature-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2rem;
+    transition: transform .3s, border-color .3s;
+  }
+  .feature-card:hover { transform: translateY(-4px); border-color: var(--accent2); }
+  .feature-icon {
+    width: 50px; height: 50px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; margin-bottom: 1.2rem;
+  }
+  .fi-green { background: rgba(0,212,170,.15); }
+  .fi-blue { background: rgba(59,130,246,.15); }
+  .fi-amber { background: rgba(245,158,11,.15); }
+  .feature-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: .6rem; }
+  .feature-card p { color: var(--muted); font-size: .9rem; line-height: 1.6; }
+
+  /* PRICING */
+  .pricing { background: var(--surface); }
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2rem; margin-top: 3rem; max-width: 900px; }
+  .price-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2.5rem;
+  }
+  .price-card.featured { border-color: var(--accent); position: relative; }
+  .price-card.featured::before {
+    content: 'NAJPOPULARNIJE';
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: #0a0f1e;
+    font-size: .7rem; font-weight: 800; letter-spacing: .1em;
+    padding: .3rem .8rem; border-radius: 50px;
+  }
+  .price-name { font-size: .85rem; color: var(--muted); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+  .price-num { font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 800; margin: .5rem 0; }
+  .price-num span { font-size: 1rem; color: var(--muted); font-family: 'Space Grotesk', sans-serif; font-weight: 400; }
+  .price-desc { color: var(--muted); font-size: .9rem; margin-bottom: 1.5rem; }
+  .price-features { list-style: none; display: flex; flex-direction: column; gap: .7rem; }
+  .price-features li { font-size: .9rem; display: flex; align-items: center; gap: .6rem; }
+  .price-features li::before { content: '✓'; color: var(--accent); font-weight: 700; }
+  .btn-plan { display: block; text-align: center; margin-top: 2rem; padding: .8rem; border-radius: 50px; font-weight: 700; text-decoration: none; transition: opacity .2s; }
+  .btn-plan-outline { border: 1px solid var(--border); color: var(--text); }
+  .btn-plan-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-plan-solid { background: var(--accent); color: #0a0f1e; }
+  .btn-plan-solid:hover { opacity: .85; }
+
+  /* MAP SECTION */
+  .map-section { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+  @media (max-width: 768px) { .map-section { grid-template-columns: 1fr; } }
+  .map-visual {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 24px; padding: 2rem; height: 350px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .map-dot {
+    position: absolute; width: 14px; height: 14px; background: var(--accent);
+    border-radius: 50%; box-shadow: 0 0 0 6px rgba(0,212,170,.2);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 6px rgba(0,212,170,.2); } 50% { box-shadow: 0 0 0 16px rgba(0,212,170,0); } }
+  .map-text { color: var(--muted); font-size: .8rem; }
+  .app-features { display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem; }
+  .app-feat { display: flex; align-items: flex-start; gap: 1rem; padding: 1rem; background: var(--card); border-radius: 12px; border: 1px solid var(--border); }
+  .app-feat-icon { font-size: 1.4rem; flex-shrink: 0; }
+  .app-feat h4 { font-size: .95rem; font-weight: 600; margin-bottom: .2rem; }
+  .app-feat p { color: var(--muted); font-size: .85rem; }
+
+  /* TESTIMONIALS */
+  .testimonials { background: var(--surface); }
+  .testi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+  .testi-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.8rem; }
+  .stars { color: var(--accent3); font-size: 1rem; margin-bottom: 1rem; }
+  .testi-text { color: var(--muted); font-size: .95rem; line-height: 1.7; margin-bottom: 1.2rem; font-style: italic; }
+  .testi-author { font-weight: 700; font-size: .9rem; }
+  .testi-role { color: var(--muted); font-size: .8rem; }
+
+  /* ECO */
+  .eco { background: linear-gradient(135deg, rgba(0,212,170,.05) 0%, rgba(59,130,246,.05) 100%); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .eco-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+  @media (max-width: 768px) { .eco-grid { grid-template-columns: 1fr; } }
+  .eco-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2rem; }
+  .eco-stat { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; text-align: center; }
+  .eco-stat-num { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--accent); }
+  .eco-stat-label { color: var(--muted); font-size: .8rem; margin-top: .3rem; }
+
+  /* CTA */
+  .cta-section {
+    text-align: center; padding: 6rem 5%;
+    background: radial-gradient(ellipse 80% 80% at 50% 50%, rgba(0,212,170,.08) 0%, transparent 70%);
+  }
+  .cta-section h2 { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; letter-spacing: -1.5px; margin-bottom: 1rem; }
+  .cta-section p { color: var(--muted); font-size: 1.1rem; margin-bottom: 2.5rem; }
+  .email-form { display: flex; gap: 1rem; max-width: 480px; margin: 0 auto; flex-wrap: wrap; justify-content: center; }
+  .email-form input { flex: 1; min-width: 220px; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: .9rem 1.4rem; border-radius: 50px; font-size: 1rem; font-family: 'Space Grotesk', sans-serif; outline: none; transition: border-color .2s; }
+  .email-form input:focus { border-color: var(--accent); }
+  .email-form input::placeholder { color: var(--muted); }
+  .email-form button { background: var(--accent); color: #0a0f1e; border: none; padding: .9rem 2rem; border-radius: 50px; font-weight: 700; font-size: 1rem; cursor: pointer; font-family: 'Space Grotesk', sans-serif; transition: opacity .2s; }
+  .email-form button:hover { opacity: .85; }
+
+  /* FOOTER */
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 3rem 5%;
+  }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; }
+  @media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; } .nav-links { display: none; } }
+  .footer-brand p { color: var(--muted); font-size: .9rem; margin: .8rem 0 1.2rem; line-height: 1.6; }
+  .footer-social { display: flex; gap: .8rem; }
+  .social-btn { width: 36px; height: 36px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: .9rem; cursor: pointer; transition: border-color .2s; text-decoration: none; }
+  .social-btn:hover { border-color: var(--accent); }
+  .footer-col h4 { font-size: .85rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: .6rem; }
+  .footer-col ul a { color: var(--muted); text-decoration: none; font-size: .9rem; transition: color .2s; }
+  .footer-col ul a:hover { color: var(--accent); }
+  .footer-bottom { border-top: 1px solid var(--border); margin-top: 2.5rem; padding-top: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: gap; }
+  .footer-bottom p { color: var(--muted); font-size: .85rem; }
+
+  /* NAVBAR SCROLL */
+  .nav-scrolled { background: rgba(10,15,30,.95) !important; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  .hero-content { animation: fadeUp .8s ease forwards; }
+  .hero-badge { animation: fadeUp .6s ease forwards; }
+</style>
+</head>
+<body>
+
+<nav id="navbar">
+  <div class="logo">Park<span>Smart</span></div>
+  <ul class="nav-links">
+    <li><a href="#kako">Kako radi</a></li>
+    <li><a href="#inovacije">Inovacije</a></li>
+    <li><a href="#cijene">Cijene</a></li>
+    <li><a href="#eco">Eco</a></li>
+    <li><a href="#kontakt">Kontakt</a></li>
+  </ul>
+  <a href="#kontakt" class="nav-cta">Počni besplatno</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🚗 AI-powered parking platforma</div>
+    <h1>Pametno parkiranje.<br><span class="highlight">Bez stresa.</span></h1>
+    <p>ParkSmart je digitalna platforma koja u stvarnom vremenu pronalazi, rezervira i plaća parkirno mjesto za tebe. Povežemo te s tisućama mjesta diljem Hrvatske.</p>
+    <div class="hero-btns">
+      <a href="#kontakt" class="btn-primary">Rezerviraj parkirno mjesto</a>
+      <a href="#kako" class="btn-secondary">Saznaj više →</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat"><div class="stat-num">50K+</div><div class="stat-label">Parkirnih mjesta</div></div>
+  <div class="stat"><div class="stat-num">120+</div><div class="stat-label">Gradova u planu</div></div>
+  <div class="stat"><div class="stat-num">98%</div><div class="stat-label">Zadovoljnih korisnika</div></div>
+  <div class="stat"><div class="stat-num">2.4min</div><div class="stat-label">Prosječna ušteda po parkiranju</div></div>
+</div>
+
+<!-- KAKO RADI -->
+<section class="how" id="kako">
+  <div class="section-label">Jednostavno</div>
+  <div class="section-title">Parking u 4 koraka</div>
+  <div class="section-desc">Bez queue-ova, bez gotovine, bez stresa. Samo otvoriš app i parkiraš.</div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-icon">📍</div>
+      <h3>Pronađi lokaciju</h3>
+      <p>Unesi destinaciju ili dopusti GPS-u da pronađe slobodna mjesta u blizini u stvarnom vremenu.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-icon">🔒</div>
+      <h3>Rezerviraj</h3>
+      <p>Odaberi parking, vremenski period i potvrdi rezervaciju. Mjesto čeka samo tebe.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-icon">💳</div>
+      <h3>Plati digitalno</h3>
+      <p>Kartica, PayPal, Google Pay ili Apple Pay. Sve unutar aplikacije, bez gotovinskog novca.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-icon">🌿</div>
+      <h3>Skupljaj Eco bodove</h3>
+      <p>Za svako parkiranje dobivaš Eco bodove i pratiš koliko CO₂ emisija si smanjio korištenjem naše platforme.</p>
+    </div>
+  </div>
+</section>
+
+<!-- INOVACIJE -->
+<section id="inovacije">
+  <div class="section-label">Inovacije</div>
+  <div class="section-title">Što nas čini drugačijima</div>
+  <div class="section-desc">ParkSmart nije samo još jedna parking aplikacija. Koristimo najnovije tehnologije da ti parking napravi ugodnim iskustvom.</div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon fi-green">🤖</div>
+      <h3>AI dostupnost u stvarnom vremenu</h3>
+      <p>Naš AI model predviđa dostupnost parkirnih mjesta na temelju povijesnih podataka, vremenskih uvjeta i lokalnih događaja. Uvijek znaš gdje ima mjesta.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon fi-blue">📊</div>
+      <h3>Dinamičko formiranje cijena</h3>
+      <p>Cijene se prilagođavaju potražnji u stvarnom vremenu. U vršnim satima automatski predlažemo alternativne lokacije s boljom cijenom.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon fi-amber">⏱️</div>
+      <h3>Praćenje uštede vremena i CO₂</h3>
+      <p>Prikazujemo koliko vremena si uštedjeo/la izbjegavanjem kruženja za parkirnim mjestom i koliko si smanjio/la emisije CO₂.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon fi-green">🏆</div>
+      <h3>Eco bodovi i gamifikacija</h3>
+      <p>Za svako ekološki osviješteno parkiranje (blizina, trajanje, vrijeme) nagrađujemo korisnika bodovima koji se mogu zamijeniti za popuste i nagrade.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon fi-blue">📈</div>
+      <h3>Analitika za vlasnike parkirališta</h3>
+      <p>Dashboard s podacima o popunjenosti, prihodima, vršnim satima i prijedlozima za optimizaciju kapaciteta.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon fi-amber">📱</div>
+      <h3>Mobilna aplikacija</h3>
+      <p>iOS i Android aplikacija s intuitivnim sučeljem, push notifikacijama i offline podrškom za pregled rezervacija.</p>
+    </div>
+  </div>
+</section>
+
+<!-- APP SECTION -->
+<section>
+  <div class="map-section">
+    <div>
+      <div class="section-label">Aplikacija</div>
+      <div class="section-title">Sve u jednoj aplikaciji</div>
+      <p class="section-desc">Pronalaženje, rezervacija i plaćanje — sve bez izlaska iz automobila. Kompatibilno s Android i iOS platformama.</p>
+      <div class="app-features">
+        <div class="app-feat">
+          <div class="app-feat-icon">🗺️</div>
+          <div>
+            <h4>Karta u stvarnom vremenu</h4>
+            <p>Prikazuje slobodna mjesta, cijene i udaljenost od destinacije.</p>
+          </div>
+        </div>
+        <div class="app-feat">
+          <div class="app-feat-icon">🔔</div>
+          <div>
+            <h4>Pametne obavijesti</h4>
+            <p>Notifikacija 10 minuta prije isteka rezervacije i prijedlog produžetka.</p>
+          </div>
+        </div>
+        <div class="app-feat">
+          <div class="app-feat-icon">📜</div>
+          <div>
+            <h4>Povijest rezervacija</h4>
+            <p>Svi računi i rezervacije na jednom mjestu. Lako za poslovne izvještaje.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="map-visual">
+      <div class="map-dot" style="top:40%;left:45%;"></div>
+      <div class="map-dot" style="top:55%;left:60%;background:var(--accent2);box-shadow:0 0 0 6px rgba(59,130,246,.2);animation-delay:.5s;"></div>
+      <div class="map-dot" style="top:30%;left:65%;background:var(--accent3);box-shadow:0 0 0 6px rgba(245,158,11,.2);animation-delay:1s;"></div>
+      <div style="text-align:center;">
+        <div style="font-size:3rem;margin-bottom:1rem;">🗺️</div>
+        <div class="map-text">Interaktivna karta parkirnih mjesta</div>
+        <div class="map-text" style="margin-top:.5rem;color:var(--accent);">● Slobodno &nbsp; ● Rezervirano &nbsp; ● Popunjeno</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ECO -->
+<section class="eco" id="eco">
+  <div class="eco-grid">
+    <div>
+      <div class="section-label">Održivost</div>
+      <div class="section-title">Parking koji brine o okolišu</div>
+      <p class="section-desc">Svako rezervirano parkirno mjesto smanjuje kruženje automobila gradom i direktno utječe na smanjenje CO₂ emisija. ParkSmart mjeri i prikazuje tvoj ekološki doprinos.</p>
+      <div style="margin-top:1.5rem;display:flex;gap:1rem;flex-wrap:wrap;">
+        <a href="#" class="btn-primary">Izračunaj svoju uštedu</a>
+      </div>
+    </div>
+    <div class="eco-stats">
+      <div class="eco-stat"><div class="eco-stat-num">8.2t</div><div class="eco-stat-label">CO₂ uštede godišnje</div></div>
+      <div class="eco-stat"><div class="eco-stat-num">42%</div><div class="eco-stat-label">Manje kruženja</div></div>
+      <div class="eco-stat"><div class="eco-stat-num">15min</div><div class="eco-stat-label">Ušteđeno po pretrazi</div></div>
+      <div class="eco-stat"><div class="eco-stat-num">12K</div><div class="eco-stat-label">Eco bodova podijeljeno</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CIJENE -->
+<section class="pricing" id="cijene">
+  <div class="section-label">Transparentno</div>
+  <div class="section-title">Planovi za svakoga</div>
+  <div class="section-desc">Bez skrivenih naknada. Plaćaš samo ono što koristiš.</div>
+  <div class="pricing-grid">
+    <div class="price-card">
+      <div class="price-name">Besplatno</div>
+      <div class="price-num">0 € <span>/ mj</span></div>
+      <div class="price-desc">Savršeno za povremene parkere</div>
+      <ul class="price-features">
+        <li>Do 5 rezervacija/mj</li>
+        <li>Osnovna karta</li>
+        <li>Digitalno plaćanje</li>
+        <li>Eco bodovi</li>
+      </ul>
+      <a href="#" class="btn-plan btn-plan-outline">Počni besplatno</a>
+    </div>
+    <div class="price-card featured">
+      <div class="price-name">Pro</div>
+      <div class="price-num">4.99 € <span>/ mj</span></div>
+      <div class="price-desc">Za redovite korisnike s više benefita</div>
+      <ul class="price-features">
+        <li>Neograničene rezervacije</li>
+        <li>Prioritetni pristup mjestima</li>
+        <li>Dinamičke cijene (ušteda)</li>
+        <li>Napredna analitika</li>
+        <li>Push notifikacije</li>
+      </ul>
+      <a href="#" class="btn-plan btn-plan-solid">Odaberi Pro</a>
+    </div>
+    <div class="price-card">
+      <div class="price-name">Business</div>
+      <div class="price-num">19.99 € <span>/ mj</span></div>
+      <div class="price-desc">Za tvrtke i flote vozila</div>
+      <ul class="price-features">
+        <li>Upravljanje više vozila</li>
+        <li>Konsolidirana naplata</li>
+        <li>PDF izvještaji</li>
+        <li>API integracija</li>
+        <li>Dedicirani support</li>
+      </ul>
+      <a href="#" class="btn-plan btn-plan-outline">Kontaktiraj nas</a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="section-label">Korisnici</div>
+  <div class="section-title">Što kažu naši korisnici</div>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"Konačno aplikacija koja radi! Više ne kružim po gradu 20 minuta tražeći parking. ParkSmart mi je bukvalno promijenio jutarnju rutinu."</p>
+      <div class="testi-author">Marko K.</div>
+      <div class="testi-role">Poduzetnik, Zagreb</div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"Kao vlasnik parkirališta, analitika je fantastična. Vidim koje sate punimo, i mogu prilagoditi cijene. Prihodi su mi porasli 30%."</p>
+      <div class="testi-author">Ana M.</div>
+      <div class="testi-role">Vlasnica parkirališta, Split</div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★☆</div>
+      <p class="testi-text">"Eco bodovi su genijalna stvar. Moji zaposlenici se natječu tko će skupiti više bodova i zamijeniti ih za popuste. Sviđa nam se gamifikacija!"</p>
+      <div class="testi-author">Petra L.</div>
+      <div class="testi-role">HR menadžerica, Rijeka</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="kontakt">
+  <div class="section-label">Pridruži se</div>
+  <h2>Parkiraj pametnije,<br>počni danas</h2>
+  <p>Prijavi se i prvih 30 dana Pro plana je besplatno. Bez kreditne kartice.</p>
+  <div class="email-form">
+    <input type="email" placeholder="Tvoja email adresa...">
+    <button type="button">Registriraj se →</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo">Park<span>Smart</span></div>
+      <p>Digitalna platforma za rezervaciju parkirnih mjesta. Pametno parkiranje za pametne gradove.</p>
+      <div class="footer-social">
+        <a href="#" class="social-btn">f</a>
+        <a href="#" class="social-btn">in</a>
+        <a href="#" class="social-btn">ig</a>
+        <a href="#" class="social-btn">X</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Platforma</h4>
+      <ul>
+        <li><a href="#">Kako radi</a></li>
+        <li><a href="#">Inovacije</a></li>
+        <li><a href="#">Cijene</a></li>
+        <li><a href="#">Mobilna app</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Za vlasnike</h4>
+      <ul>
+        <li><a href="#">Registracija parkirališta</a></li>
+        <li><a href="#">Analitika</a></li>
+        <li><a href="#">API dokumentacija</a></li>
+        <li><a href="#">Partneri</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Kompanija</h4>
+      <ul>
+        <li><a href="#">O nama</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Kontakt</a></li>
+        <li><a href="#">Privatnost</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 ParkSmart d.o.o. Sva prava pridržana.</p>
+    <p style="color:var(--muted);font-size:.8rem;">Zagreb · Split · Rijeka · Osijek</p>
+  </div>
+</footer>
+
+<script>
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('navbar');
+    nav.classList.toggle('nav-scrolled', window.scrollY > 50);
+  });
+  document.querySelector('.email-form button').addEventListener('click', function() {
+    const input = document.querySelector('.email-form input');
+    if (input.value && input.value.includes('@')) {
+      this.textContent = '✓ Registrirano!';
+      this.style.background = '#10b981';
+      input.value = '';
+    } else {
+      input.style.borderColor = '#ef4444';
+      setTimeout(() => input.style.borderColor = '', 2000);
+    }
+  });
+</script>
+</body>
+</html>
